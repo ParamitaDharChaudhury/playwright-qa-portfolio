@@ -30,3 +30,23 @@ def test_multiple_todo_items(page):
     # Step 6: Verify exactly three tasks exist
     todo_items = page.locator(".todo-list li")
     expect(todo_items).to_have_count(3)
+
+
+def test_empty_todo_is_not_added(page):
+    # Step 1: Open TodoMVC
+    page.goto("https://demo.playwright.dev/todomvc/")
+
+    # Step 2: Find the task input
+    todo_input = page.get_by_placeholder(
+        "What needs to be done?"
+    )
+
+    # Step 3: Press Enter without entering a task
+    todo_input.press("Enter")
+
+    # Step 4: Verify that no task was added
+    todo_items = page.locator(".todo-list li")
+    expect(todo_items).to_have_count(0)
+
+todo_input.press("Enter")
+expect(todo_items).to_have_count(0)
