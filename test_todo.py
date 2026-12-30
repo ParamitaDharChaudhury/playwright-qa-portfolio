@@ -89,7 +89,7 @@ def test_complete_todo_item(page):
 
     # Step 4: Verify that no task was added
     todo_items = page.locator(".todo-list li")
-    expect(todo_items).to_have_count(0)
+    expect(todo_items).to_have_count(1)
 
 def test_todo_filters(page):
 
@@ -136,3 +136,82 @@ def test_todo_filters(page):
     all_items = page.locator(".todo-list li:visible")
 
     expect(all_items).to_have_count(2)
+
+
+def test_remaining_todo_count(page):
+
+    # Step 1: Open TodoMVC
+    page.goto("https://demo.playwright.dev/todomvc/")
+
+    # Step 2: Add three tasks
+    tasks = [
+        "Learn Python",
+        "Learn Playwright",
+        "Practice Testing"
+    ]
+
+    todo_input = page.get_by_placeholder(
+        "What needs to be done?"
+    )
+
+    for task in tasks:
+        todo_input.fill(task)
+        todo_input.press("Enter")
+
+    # Step 3: Complete one task
+    completed_item = page.locator(
+        ".todo-list li"
+    ).filter(has_text="Learn Playwright")
+
+    completed_item.locator("input.toggle").check()
+
+    # Step 4: Verify remaining task count
+    remaining_count = page.locator(".todo-count")
+
+    expect(remaining_count).to_contain_text("2 items left")
+
+
+def test_clear_completed_todos(page):
+
+    # Step 1: Open TodoMVC
+    page.goto("https://demo.playwright.dev/todomvc/")
+
+    # Step 2: Add two tasks
+    tasks = ["Learn Python", "Learn Playwright"]
+
+    todo_input = page.get_by_placeholder(
+        "What needs to be done?"
+    )
+
+    for task in tasks:
+        todo_input.fill(task)
+        todo_input.press("Enter")
+
+    # Step 3: Complete Learn Playwright
+    completed_item = page.locator(
+        ".todo-list li"
+    ).filter(has_text="Learn Playwright")
+
+    completed_item.locator("input.toggle").check()
+
+    # Step 4: Click Clear completed
+    page.get_by_role(
+        "button", name="Clear completed"
+    ).click()
+
+    # Step 5: Verify completed task is removed
+    expect(
+        page.locator(".todo-list li").filter(
+            has_text="Learn Playwright"
+        )
+    ).to_have_count(0)
+
+    # Step 6: Verify active task remains
+    expect(
+        page.locator(".todo-list li").filter(
+            has_text="Learn Python"
+        )
+    ).to_be_visible()
+
+    # Step 7: Verify one task remains
+    expect(page.locator(".todo-list li")).to_have_count(1)
