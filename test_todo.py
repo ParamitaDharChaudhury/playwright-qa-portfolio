@@ -75,6 +75,3 @@ def test_delete_todo_item(page):
     # Step 4: Verify that no task was added
     todo_items = page.locator(".todo-list li")
     expect(todo_items).to_have_count(0)
-
-todo_input.press("Enter")
-expect(todo_items).to_have_count(0)
