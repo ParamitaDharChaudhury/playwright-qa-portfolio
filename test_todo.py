@@ -43,6 +43,34 @@ def test_empty_todo_is_not_added(page):
 
     # Step 3: Press Enter without entering a task
     todo_input.press("Enter")
+    
+def test_delete_todo_item(page):
+    # Step 1: Open TodoMVC
+    page.goto("https://demo.playwright.dev/todomvc/")
+
+    # Step 2: Add a task
+    task = "Practice Todo Deletion"
+
+    todo_input = page.get_by_placeholder(
+        "What needs to be done?"
+    )
+    todo_input.fill(task)
+    todo_input.press("Enter")
+
+    # Step 3: Locate the task
+    todo_item = page.locator(
+        ".todo-list li"
+    ).filter(has_text=task)
+
+    # Step 4: Hover over the task
+    todo_item.hover()
+
+    # Step 5: Click the Delete button
+    todo_item.locator("button.destroy").click()
+
+    # Step 6: Verify the task was deleted
+    expect(page.locator(".todo-list li")).to_have_count(0)
+
 
     # Step 4: Verify that no task was added
     todo_items = page.locator(".todo-list li")
