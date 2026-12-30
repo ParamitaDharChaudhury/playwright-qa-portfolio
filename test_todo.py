@@ -70,6 +70,40 @@ def test_delete_todo_item(page):
 
     # Step 6: Verify the task was deleted
     expect(page.locator(".todo-list li")).to_have_count(0)
+    
+def test_complete_todo_item(page):
+
+    # Open TodoMVC
+    page.goto("https://demo.playwright.dev/todomvc/")
+
+    # Add a task
+    task = "Learn Playwright"
+
+    todo_input = page.get_by_placeholder(
+        "What needs to be done?"
+    )
+
+    todo_input.fill(task)
+    todo_input.press("Enter")
+
+    # Locate the task
+    todo_item = page.locator(
+        ".todo-list li"
+    ).filter(has_text=task)
+
+    # Verify task is visible
+    expect(todo_item).to_be_visible()
+
+    # Complete the task
+    checkbox = todo_item.locator("input.toggle")
+    checkbox.check()
+
+    # Verify checkbox is checked
+    expect(checkbox).to_be_checked()
+
+    # Verify task remains in the list
+    expect(page.locator(".todo-list li")).to_have_count(1)
+
 
 
     # Step 4: Verify that no task was added
